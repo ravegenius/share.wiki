@@ -251,11 +251,306 @@ Android Studio 暂时还没有提供类似的 Gradle Plugin 快捷方式，那�
         }
     }
 
-（2）在resources/META-INF/gradle-plugins/com.wj.firstplugin.properties文件下，配置插件的入口类，代码如下：
+（2）在 resources/META-INF/gradle-plugins/com.netease.plugin.properties 文件下，配置插件的入口类，代码如下：
+
+    #配置插件的入口类
+    implementation-class=com.netease.plugin.ManifestPluginProject
+
 ### 4.插件发布
+
+经过上面三步之后，一个简单的自定义 Gradle Plugin 就完成了。那么还要经过打包发布出去。这就是我们在第二步中提到的配置 build.gradle 中的 uploadArchives{} 内容。如果是上传到远程服务器就是配置以下内容：
+
+    //提交到远程服务器
+    repository(url:"服务器地址"){
+        authentication(userName:'admin',password:'admin')
+    }
+
+如果仅仅是放在本地的化，可以直接采用下面的方式 
+
+    //本地maven地址
+    repository(url: uri('../plugins'))
+
+上面的两个 url 就是我们在后面使用这个自定义插件的仓库 
+
+配置好之后，还是点击右侧的 gradle 工具的 Tasks 下面的 upload 的 uploadArchives，即可完成打包发布。
+
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/3012969/182327782-dd45cc24-72e9-4a24-891a-3d8c73f70306.png">
+
+完成之后就会在项目的根目录下生成下面结构的文件
+
+<img width="600" alt="image" src="https://user-images.githubusercontent.com/3012969/182327896-772fc578-abf7-49ff-b145-d6418b58e563.png">
+
+到目前为止，已经完成一个自定义 Gradle Plugin 的过程。
+> 1. 该 Gradle Plugin 的唯一 ID 为 com.netease.plugin 也就是在 resources/META-INF/gradle-plugins 下创建com.netease.plugin.properties 文件的文件名；
+> 2. 配置环境需要用到的 maven 仓库为 /plugins 和依赖的 classpath 为 com.netease.plugin:AppPlugin:1.0.0
+
 ### 5.使用插件
 
+（1）在项目的根目录的 build.gradle 配置 maven 仓库和依赖的 classpath
+    buildscript {
+        repositories {
+            ......
+            // AppPlugin 的 maven 仓库
+            maven {
+                // maven 仓库的地址
+                url uri('plugins')
+            }
+        }
+        dependencies {
+            ......
+            // AppPlugin 的依赖
+            classpath "com.netease.plugin:AppPlugin:1.0.0"
+        }
+    }
+
+（2）在 App-Main-Module 下的的 build.gradle 使用该插件
+
+    plugins {
+        //该插件的id
+        id 'com.wj.firstplugin'
+    }
+
+## Gradle Plugin 动态修改 AndroidManifest 文件
+
+上文中已经展示代码 ManifestPluginProject.groovy，其中：
+
+        void addExportTaskForPackageManifest(Project project, AddExportForPackageManifestTask beforeAddTask) {
+            //找到processHuaweiDebugMainManifest，在这个之前添加export
+            String manifestStr = String.format("process%sMainManifest", variantName)
+            SystemPrint.outPrintln(manifestStr + " task dependsOn " + AddExportForPackageManifestTask.TAG)
+            ProcessApplicationManifest processManifestTask = project.getTasks()
+                    .getByName(manifestStr)
+            beforeAddTask.setManifestsFileCollection(processManifestTask.getManifests())
+            beforeAddTask.setMainManifestFile(processManifestTask.getMainManifest().get())
+            processManifestTask.dependsOn(beforeAddTask)
+        }
+
+关于 process%sMainManifest，如果有华为渠道的话任务为 processHuaweiDebugMainManifest；没有渠道的话任务为 processDebugMainManifest。
+
+> 因为篇幅有限，至于如何获取该Task中变量，组成获取全任务名的方法，后续再做介绍
+
+关于 Gradle Task 队列，我们知道：
+
+> processDebugMainManifest 合并所有的 Manifest 文件（包含各个依赖包的 AndroidManifest.xml）
+> processDebugManifest 使用合并的AndroidManifest.xml文件，为所有的变体创建AndroidManifest.xml文件
+
+不能使用 ProcessDebugManifest。因为 processHuaweiDebugMainManifest 或 processDebugMainManifest 执行的时候就报错，还未执行到 ProcessDebugManifest。
+
+所以先执行 AddExportForPackageManifestTask 再去执行 processHuaweiDebugMainManifest 或 processDebugMainManifest。
+
+AddExportForPackageManifestTask 代码如下：
+
+    /**
+     * Created by Jason on 2022/7/25.
+     * <p>
+     * 适配Android12,为每个带有<intent-filter>添加android:exported="true"属性
+     * 在合并所有的Manifest之前为所有的AndroidManifest文件添加
+     * @author Jason
+     */
+    class AddExportForPackageManifestTask extends DefaultTask {
+        protected static String TAG = "AddExportForPackageManifestFromManifestProject"
+        String ATTRIBUTE_EXPORT = "{http://schemas.android.com/apk/res/android}exported"
+        private FileCollection manifestCollection
+        private File mainManifestFile
+        private boolean isMainManifestFile
+    
+        /**
+         * 设置所有的 需要合并的Manifest文件
+         * @param collection
+         */
+        void setManifestsFileCollection(FileCollection collection) {
+            manifestCollection = collection
+        }
+    
+        /**
+         *
+         * @param file
+         */
+        void setMainManifestFile(File file) {
+            mainManifestFile = file
+        }
+    
+        @TaskAction
+        void doTaskAction() {
+            //处理所有包下的AndroidManifest文件添加android:exported
+            SystemPrint.outPrintln(TAG, "Running .....")
+            isMainManifestFile = false
+            manifestCollection.each {
+                handlerVariantManifestFile(it)
+            }
+            //自己APP中的manifest文件只提示增加,不主动添加
+            isMainManifestFile = true
+            handlerVariantManifestFile(mainManifestFile)
+        }
+    
+        /**
+         * 处理单个变体的Manifest文件
+         */
+        void handlerVariantManifestFile(File manifestFile) {
+            if (!manifestFile.exists()) {
+                return
+            }
+            def node = readManifestFromPackageManifest(manifestFile)
+            writeManifestForPackageManifest(manifestFile, node)
+        }
+    
+        /**
+         * 读manifest内容
+         * @param manifestFile
+         * @return
+         */
+        Node readManifestFromPackageManifest(File manifestFile) {
+            try {
+                XmlParser xmlParser = new XmlParser()
+                def node = xmlParser.parse(manifestFile)
+    
+                //node.attributes();获取的一级内容<?xml> <manifest>里设置的内容如:key为package、encoding,value为对应的值
+                //node.children();获取的二级内容 <application> <uses-sdk>
+                //node.application直接可获取到<application>这级标签
+                //第一步:处理<activity>
+                node.application.activity.each {
+                    //如果已经有android:exported,则直接循环下一个:return true 相当于continue
+                    if (handlerEveryNodeWithoutExported(it)) {
+                        return true
+                    }
+                }
+                //第二步:处理<service>
+                node.application.service.each {
+                    //如果已经有android:exported,则直接循环下一个:return true 相当于continue
+                    if (handlerEveryNodeWithoutExported(it)) {
+                        return true
+                    }
+                }
+                //第三步:处理<receiver>
+                node.application.receiver.each {
+                    //如果已经有android:exported,则直接循环下一个:return true 相当于continue
+                    if (handlerEveryNodeWithoutExported(it)) {
+                        return true
+                    }
+                }
+                return node
+    
+            } catch (ParserConfigurationException e) {
+                e.printStackTrace()
+            } catch (SAXException e) {
+                e.printStackTrace()
+            } catch (IOException e) {
+                e.printStackTrace()
+            }
+        }
+    
+        /**
+         * 第四步:保存到原AndroidManifest文件中
+         * @param manifestFile
+         * @param node
+         */
+        void writeManifestForPackageManifest(File manifestFile, Node node) {
+            if (isMainManifestFile) {
+                //如果是主module的manifest,自行添加
+                return
+            }
+            String result = XmlUtil.serialize(node)
+            manifestFile.write(result, "utf-8")
+        }
+    
+        /**
+         * 为每个需要添加android:exported的node
+         * 在each{}中该方法不能定义为private,否则会提示找到该方法
+         * @param it
+         * @return
+         */
+        boolean handlerEveryNodeWithoutExported(Node it) {
+            //attributes()取得是在<activity >里面配置的属性值,而里面嵌套的<></>可直接通过.xxx的形式取得
+            def attrs = it.attributes()
+            //如果含有了android:exported,则直接处理下一个.
+            if (hasAttributeExported(attrs)) {
+                //SystemPrint.errorPrintln(TAG, String.format("The \" %s \" already has \" android:exported \" , to next one .", it.name()))
+                //结束本次循环,相当于continue find return true相当于break
+                return true
+            }
+            //得到配置的<activity>里面的如<intent-filter>
+            def children = it.children()
+            if (hasIntentFilter(children)) {
+                handlerAddExportForNode(it)
+            }
+            return false
+        }
+    
+        /**
+         * 添加android:export
+         */
+        private void handlerAddExportForNode(Node node) {
+            if (isMainManifestFile) {
+                //仅做提示
+                String errorFormat = "To solve the build error \n \"Apps targeting Android 12 and higher are required to specify an explicit value for `android:exported` when the corresponding component has an intent filter defined\"\n" +
+                        "you must set \"android:exported\" based on actual demand for manifest in main module of \n \" %s \""
+                SystemPrint.errorPrintln(TAG, String.format(errorFormat, node.attributes().toString()))
+                return
+            }
+            SystemPrint.outPrintln(TAG, String.format("Handler third sdk of \"%s\" , so add \"android:exported=true\" .", node.name()))
+            SystemPrint.outPrintln(TAG, String.format("In Handler:  \n %s", node.attributes()))
+            //注意这里使用的是"android:exported"而不是ATTRIBUTE_EXPORT!!!!!!
+            node.attributes().put("android:exported", true)
+            //node.attributes().put(ATTRIBUTE_EXPORT,"true")
+            //TODO 该种方式就可以替换,但是之前已有的不管采用{http://schemas.android.com/apk/res/android}name还是android:name都无法赋值成功
+            /**这个原因跟在hasAttributeExported()使用attrs.containsKey(ATTRIBUTE_EXPORT)是一个原因,
+             * 只能在attrs.each中取出里面key在进行判断才可以返回true,然后在调用下面的方法才可以替换成功
+             * node.attributes().replace(new String("android:name"), "add")
+             * node.attributes().replace(new String("{http://schemas.android.com/apk/res/android}name"), "ddd")
+             * */
+        }
+    
+        /**
+         * 是否含有android:exported属性
+         * TODO attrs.containsKey(ATTRIBUTE_EXPORT) 不起作用
+         * @return
+         */
+        private boolean hasAttributeExported(Map attrs) {
+            boolean isExported = false
+            attrs.find {
+                if (ATTRIBUTE_EXPORT.equals(it.key.toString())) {
+                    isExported = true
+                    //find return true相当于break
+                    return true
+                }
+            }
+            return isExported
+        }
+    
+        /**
+         * 是否含有<intent-filter>
+         * @param children
+         * @return
+         */
+        private boolean hasIntentFilter(List children) {
+            boolean isIntent = false
+            children.find {
+                if ("intent-filter".equals(it.name())) {
+                    isIntent = true
+                    //find return true相当于break
+                    return true
+                }
+            }
+            return isIntent
+        }
+    
+    }
+
+代码解析：
+1. doTaskAction 作为 Task 执行入口。
+2. 执行之前调用 setManifestsFileCollection 和 setMainManifestFile 设置 ManifestFileCollection 和 MainManifest 文件。
+3. 通过 ManifestFileCollection 遍历除 MainManifest 之外的所有 Manifest 文件；
+4. readManifestFromPackageManifest 方法获取需要添加 android:exported 的组件，条件是：判断该组件是否满足“含有intent-filter && 没有添加android:exported”
+6. writeManifestForPackageManifest 方法为所有需要添加的组件添加 android:exported，重新写入AndroidManifest.xml文件
+7. MainManifest 打印提示。只打印不提示的原因：MainManifest 都是开发编写，如果修改格式会不统一并且会有 Git 等提交提示。
+
 ## 总结
+
+1. 开发 Gradle Plugin 对 Gradle 版本依赖较轻
+2. Gradle Plugin 需要找到“合适”的锚点任务；
+3. 添加自定义 Task 依赖锚点任务的依赖执行关系；
+4. processDebugManifest 会为所有的变体生成最终的 AndroidManifest.xml 文件文件，可以通过 processDebugManifest 作为锚点来解决修改最终 AndroidManifest.xml文件的问题；
+
 
 
 
