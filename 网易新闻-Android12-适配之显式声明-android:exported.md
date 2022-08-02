@@ -290,6 +290,7 @@ Android Studio 暂时还没有提供类似的 Gradle Plugin 快捷方式，那�
 ### 5.使用插件
 
 （1）在项目的根目录的 build.gradle 配置 maven 仓库和依赖的 classpath
+
     buildscript {
         repositories {
             ......
@@ -334,14 +335,14 @@ Android Studio 暂时还没有提供类似的 Gradle Plugin 快捷方式，那�
 
 关于 Gradle Task 队列，我们知道：
 
-> processDebugMainManifest 合并所有的 Manifest 文件（包含各个依赖包的 AndroidManifest.xml）
-> processDebugManifest 使用合并的AndroidManifest.xml文件，为所有的变体创建AndroidManifest.xml文件
+> 1. processDebugMainManifest 合并所有的 Manifest 文件（包含各个依赖包的 AndroidManifest.xml）
+> 2. processDebugManifest 使用合并的AndroidManifest.xml文件，为所有的变体创建AndroidManifest.xml文件
+> 
+> 不能使用 ProcessDebugManifest。因为 processHuaweiDebugMainManifest 或 processDebugMainManifest 执行的时候就报错，还未执行到 ProcessDebugManifest。
 
-不能使用 ProcessDebugManifest。因为 processHuaweiDebugMainManifest 或 processDebugMainManifest 执行的时候就报错，还未执行到 ProcessDebugManifest。
+**所以在 ManifestPluginProject.groovy 中书写成先执行 AddExportForPackageManifestTask 再去执行 processHuaweiDebugMainManifest 或 processDebugMainManifest。**
 
-所以先执行 AddExportForPackageManifestTask 再去执行 processHuaweiDebugMainManifest 或 processDebugMainManifest。
-
-AddExportForPackageManifestTask 代码如下：
+而 AddExportForPackageManifestTask 代码如下：
 
     /**
      * Created by Jason on 2022/7/25.
