@@ -1,13 +1,15 @@
 # 网易新闻 Android12 适配之显式声明 android:exported
 
-## Gradle:4.1.3 适配 - Gradle 脚本
-
-android:exported 这个字段出现在 Android APP Project 的 AndroidManifest.xml 中，作用是：是否支持其它应用调用当前组件。
+## 引言
 
 Android12 升级的官方申明是：
 > Android四大组件 Activity，Service，Provider，Receiver 四大组件中都具有该属性：如果四大组件中有intent-filter节点，则需要指定android:exported为true或为false。
 
-那么网易新闻及其他项目中我们自己代码中的 AndroidManifest.xml 可以自行调整，但是第三方库就存在没有显示声明的问题，需要通过在编译时统一修改。
+android:exported 这个字段出现在 Android APP Project 的 AndroidManifest.xml 中，作用是：是否支持其它应用调用当前组件。
+
+## Gradle:4.1.3 适配 - Gradle 脚本
+
+我们自己代码中的 AndroidManifest.xml 可以自行调整，但是第三方库就存在没有显示声明的问题，需要通过在编译时统一修改。
 
 网易新闻使用的 Gradle Tools Version 如下：
 
