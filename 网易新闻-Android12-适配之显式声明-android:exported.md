@@ -550,9 +550,8 @@ Android Studio 暂时还没有提供类似的 Gradle Plugin 快捷方式，那�
 
 ## 总结
 
-1. 开发 Gradle Plugin 对 Gradle 版本依赖较轻
-2. Gradle Plugin 需要找到“合适”的锚点任务；
-3. 添加自定义 Task 依赖锚点任务的依赖执行关系；
+1. 开发 Gradle Plugin 对 Gradle 版本依赖较轻，也能适配 Android 版本升级；
+2. Gradle Plugin 需要找到“合适”的锚点任务，设置“合适”的执行顺序；
 4. processDebugManifest 会为所有的变体生成最终的 AndroidManifest.xml 文件文件，可以通过 processDebugManifest 作为锚点来解决修改最终 AndroidManifest.xml文件的问题；
 
 
