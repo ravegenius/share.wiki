@@ -2,7 +2,7 @@
 
 ## 引言
 
-Android12 升级的官方申明是：
+Android12 升级的官方申明：
 > Android四大组件 Activity，Service，Provider，Receiver 四大组件中都具有该属性：如果四大组件中有intent-filter节点，则需要指定android:exported为true或为false。
 
 android:exported 这个字段出现在 Android APP Project 的 AndroidManifest.xml 中，作用是：是否支持其它应用调用当前组件。
