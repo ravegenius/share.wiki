@@ -10,13 +10,6 @@
 
 [视频教程二](https://www.bilibili.com/video/BV13f4y1w7KJ/?spm_id_from=333.788&vd_source=9507929172881f32279d41f6c694ef78)
 
-### 一、C#编程语言
-### 二、Unity引擎
-### 三、Unity项目架构
-### 四、Unity网络多人对战
-### 五、Unity游戏综合项目及图形学
-### 六、Unity实战
-
 #### 学习社区
 [Unity官方中文论坛 - Unity3d.com](https://link.zhihu.com/?target=http%3A//forum.china.unity3d.com/forum.php)
 
@@ -74,6 +67,8 @@
 [Unity入门：快速做一个上瘾的小游戏](https://link.zhihu.com/?target=https%3A//juejin.cn/post/6844904023166812174)
 
 #### 学习课程
+[【千锋合集】史上最全Unity3D全套入门教程|匠心之作](https://www.bilibili.com/video/BV1wZ4y1A7if?p=164&vd_source=9507929172881f32279d41f6c694ef78)
+
 [C++游戏服务器编程从入门到掌握视频教程](https://link.zhihu.com/?target=https%3A//www.consultdog.com/index.php/front/69/)
 
 [unity游戏开发0基础就业班开发赛车游戏项目](https://link.zhihu.com/?target=https%3A//www.consultdog.com/index.php/front/69/)
