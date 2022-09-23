@@ -21,10 +21,10 @@
 #### 2.1.12.预制体与变体 - 复用的物体的时候使用
 #### 2.1.13.Debug调试
 ### 2.2.Unity的代码开发
-##### 2.2.1.脚本的生命周期
-##### 2.2.2.脚本的执行顺序
-##### 2.2.3.脚本-Vector3既是向量又是坐标 - 夹角|距离|点乘|叉乘|差值|模|规范化向量
-##### 2.2.4.脚本-旋转 - 欧拉角与四元数
+#### 2.2.1.脚本的生命周期
+#### 2.2.2.脚本的执行顺序
+#### 2.2.3.脚本-Vector3既是向量又是坐标 - 夹角|距离|点乘|叉乘|差值|模|规范化向量
+#### 2.2.4.脚本-旋转 - 欧拉角与四元数
 #### 2.2.5.动态修改物体 - 通过脚本实现API
 #### 2.2.6.API基本类
 ##### 2.2.6.1.Time类
@@ -35,8 +35,8 @@
 ###### 2.2.6.3.3.SceneManage类 - 场景异步加载获取进度 - 协程（加载到0.9就加载完毕了，非自动跳转）
 ##### 2.2.6.4.Transform类 - 旋转、移动、可维持父子关系
 #### 2.2.7.Unity-Input事件
-#### 2.2.7.1.鼠标事件 - Input.GetMouseButton()\Input.GetMouseButtonUp()\Input.GetMouseButtonDown()
-#### 2.2.7.1.键盘事件 - Input.GetKey(KeyCode)\Input.GetKeyUp(KeyCode)\Input.GetKeyDown(KeyCode)
+##### 2.2.7.1.鼠标事件 - Input.GetMouseButton()\Input.GetMouseButtonUp()\Input.GetMouseButtonDown()
+##### 2.2.7.1.键盘事件 - Input.GetKey(KeyCode)\Input.GetKeyUp(KeyCode)\Input.GetKeyDown(KeyCode)
 
 
 ## 3.Unity项目架构
