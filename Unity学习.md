@@ -36,7 +36,19 @@
 ##### 2.2.6.4.Transform类 - 旋转、移动、可维持父子关系
 #### 2.2.7.Unity-Input事件
 ##### 2.2.7.1.鼠标事件 - Input.GetMouseButton()\Input.GetMouseButtonUp()\Input.GetMouseButtonDown()
-##### 2.2.7.1.键盘事件 - Input.GetKey(KeyCode)\Input.GetKeyUp(KeyCode)\Input.GetKeyDown(KeyCode)
+##### 2.2.7.2.键盘事件 - Input.GetKey(KeyCode)\Input.GetKeyUp(KeyCode)\Input.GetKeyDown(KeyCode)
+##### 2.2.7.2.触摸事件 - Input.touches
+#### 2.2.8.Unity-灯光组件 - 实时|烘焙(节省性能)
+#### 2.2.9.Unity-摄像机组件 - 透视摄像机|正交摄像机|天空盒|****
+#### 2.2.10.Unity-Audio组件
+#### 2.2.11.Unity-Video组件
+#### 2.2.12.Unity-Character Controller角色控制器
+#### 2.2.13.Unity-RigidBody组件
+#### 2.2.13.1.Unity-给物体添加物理系统
+#### 2.2.13.2.Unity-物体的碰撞 - Add Rigidbody|OnCollisionEnter|OnCollisionStay|OnCollisionExit|Collision
+#### 2.2.13.3.Unity-物体的触发 - Add Rigidbody|OnTriggerEnter|OnTriggerStay|OnTriggerExit|Collider
+#### 2.2.13.4.Unity-铰链、弹簧、特殊的物理关节 - Add Rigidbody|铰链Hinge Joint|弹簧Spring Joint|Fixed Joint
+#### 2.2.14.Unity-物理材质 - 静态摩擦力|动态摩擦力|弹力
 
 
 ## 3.Unity项目架构
