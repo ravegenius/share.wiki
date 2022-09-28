@@ -65,7 +65,13 @@
 ##### 2.2.20.1.Unity-Canvas画布
 ##### 2.2.20.2.Unity-Image锚点、轴心点
 ##### 2.2.20.3.Unity-Text文本使用
-##### 2.2.20.3.Unity-Button按钮使用
+##### 2.2.20.4.Unity-Button按钮使用
+##### 2.2.20.5.Unity-Input输入框使用
+##### 2.2.20.6.Unity-Toggle单选框使用
+##### 2.2.20.7.Unity-下拉列表使用
+##### 2.2.20.8.Unity-滑动条、滚动条使用
+##### 2.2.20.9.Unity-Panel面板使用
+##### 2.2.20.10.Unity-其他UI组件使用 - Content Size Fitter | Vertical Layout Group | Horizontal layout Group | Grid Layout Group
 
 
 
