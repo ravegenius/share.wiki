@@ -4,7 +4,7 @@
 
 有些人可能对这幅图熟悉，也有些人不熟悉，都可以听我来说说这幅图哈！
 
-2015年YouTube上有人上传了这个视频  https://www.youtube.com/watch?v=H4dGpz6cnHo
+某年YouTube上有人上传了这个视频  https://www.youtube.com/watch?v=H4dGpz6cnHo
 
 视频命名为 The Backrooms (Found Footage) 
 
